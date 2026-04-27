@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ember & Oak — Menu</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #f7f4ef;
+      --surface: #ffffff;
+      --accent: #b5451b;
+      --accent2: #e07b50;
+      --text: #1a1208;
+      --muted: #7a6a58;
+      --border: #e8e0d4;
+      --tab-bg: #1a1208;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: var(--tab-bg);
+      color: #fff;
+      text-align: center;
+      padding: 48px 24px 36px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(224,123,80,.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-icon {
+      font-size: 2.4rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.8rem, 6vw, 2.8rem);
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+
+    .hero p {
+      margin-top: 6px;
+      font-size: .9rem;
+      color: var(--accent2);
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+
+    .hero-hours {
+      margin-top: 14px;
+      font-size: .78rem;
+      color: rgba(255,255,255,.5);
+      letter-spacing: .05em;
+    }
+
+    /* ── TABS ── */
+    .tabs {
+      background: var(--tab-bg);
+      display: flex;
+      overflow-x: auto;
+      gap: 4px;
+      padding: 0 16px 16px;
+      scrollbar-width: none;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      flex: none;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: .8rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: 1.5px solid rgba(255,255,255,.15);
+      background: transparent;
+      color: rgba(255,255,255,.55);
+      transition: all .2s;
+      white-space: nowrap;
+    }
+
+    .tab.active, .tab:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* ── GRID ── */
+    .grid-wrapper {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 16px 64px;
+    }
+
+    .category-label {
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 36px 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .category-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 20px;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--surface);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,.07);
+      border: 1px solid var(--border);
+      transition: transform .2s, box-shadow .2s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 28px rgba(0,0,0,.12);
+    }
+
+    /* hidden by default when filtering */
+    .card.hidden { display: none; }
+
+    .card-img-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 68%;
+      overflow: hidden;
+      background: #e8e0d4;
+    }
+
+    .card-img-wrap img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .4s;
+    }
+
+    .card:hover .card-img-wrap img { transform: scale(1.06); }
+
+    .card-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: .65rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .badge-chef   { background: #b5451b; color: #fff; }
+    .badge-veg    { background: #2d7a2d; color: #fff; }
+    .badge-spicy  { background: #c0392b; color: #fff; }
+    .badge-new    { background: #1a5fa8; color: #fff; }
+    .badge-sig    { background: #7b4ea6; color: #fff; }
+    .badge-nonalc { background: #2e7d6b; color: #fff; }
+
+    .card-body {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .card-serving {
+      margin-top: 6px;
+      font-size: .78rem;
+      color: var(--muted);
+      line-height: 1.45;
+      flex: 1;
+    }
+
+    .card-serving .serve-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: .7rem;
+      color: var(--muted);
+      margin-top: 8px;
+      margin-right: 4px;
+    }
+
+    .card-footer {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-price {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .add-btn {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      font-size: 1.3rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .2s, transform .15s;
+      line-height: 1;
+    }
+
+    .add-btn:hover { background: #8f3512; transform: scale(1.1); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--tab-bg);
+      color: rgba(255,255,255,.5);
+      text-align: center;
+      padding: 32px 24px;
+      font-size: .8rem;
+      line-height: 2;
+    }
+
+    footer a { color: var(--accent2); text-decoration: none; }
+
+    /* ── PLACEHOLDER shimmer while image loads ── */
+    .card-img-wrap::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, #e8e0d4 25%, #f2ede6 50%, #e8e0d4 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+    }
+
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .card-img-wrap img { position: absolute; z-index: 1; }
+  </style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <span class="hero-icon">🔥</span>
+  <h1>Ember &amp; Oak</h1>
+  <p>Wood-Fired Kitchen &amp; Bar</p>
+  <p class="hero-hours">Mon–Thu 5 pm–11 pm &nbsp;·&nbsp; Fri–Sat 5 pm–1 am &nbsp;·&nbsp; Sun 4 pm–10 pm</p>
+</header>
+
+<!-- TABS -->
+<nav class="tabs">
+  <button class="tab active" data-filter="all">All</button>
+  <button class="tab" data-filter="starter">Starters</button>
+  <button class="tab" data-filter="main">Mains</button>
+  <button class="tab" data-filter="side">Sides</button>
+  <button class="tab" data-filter="dessert">Desserts</button>
+  <button class="tab" data-filter="drink">Drinks</button>
+</nav>
+
+<!-- MENU GRID -->
+<div class="grid-wrapper">
+
+  <!-- STARTERS -->
+  <div class="category-label" data-section="starter">🥗 Starters</div>
+  <div class="grid">
+
+    <div class="card" data-cat="starter">
+      <div class="card-img-wrap">
+        <span class="card-badge badge-chef">Chef's Pick</span>
+        <img src="https://images.unsplash.com/photo-1572695157366-5e585ab2b69f?w=480&h=340&fit=crop&auto=format" alt="Bruschetta" loading="lazy" />
+      </div>
+      <div class="card-body">
+        <div class="card-name">Charred Bruschetta</div>
+        <div class="card-serving">
+          Grilled sourdough, roasted tomatoes, fresh basil, aged balsamic, burrata cream
+          <br>
+          <span class="serve-tag">🍽 Serves 1–2</span>
+          <span class="serve-tag">🥖 3 pieces</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-price">$14</span>
+          <button class="add-btn" title="Add to order">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="starter">
+      <div class="card-img-wrap">
+        <span class="card-badge badge-spicy">Spicy</span>
+        <img src="https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=480&h=340&fit=crop&auto=format" alt="Calamari" loading="lazy" />
+      </div>
+      <div class="card-body">
+        <div class="card-name">Crispy Calamari</div>
+        <div class="card-serving">
+          Flash-fried rings, smoked paprika aioli, chili flakes, fresh lemon
+          <br>
+          <span class="serve-tag">🍽 Serves 1–2</span>
+          <span class="serve-tag">⚖️ 200g</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-price">$15</span>
+          <button class="add-btn" title="Add to order">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="starter">
+      <div class="card-img-wrap">
+        <span class="card-badge badge-veg">Veg</span>
+        <img src="https://images.unsplash.com/photo-1547592166-23ac45744acd?w=480&h=340&fit=crop&auto=format" alt="Soup" loading="lazy" />
+      </div>
+      <div class="card-body">
+        <div class="card-name">Roasted Tomato Soup</div>
+        <div class="card-serving">
+          Slow-roasted vine tomatoes, cream, fresh basil oil, crusty bread side
+          <br>
+          <span class="serve-tag">🍽 Serves 1</span>
+          <span class="serve-tag">🥣 400ml</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-price">$13</span>
+          <button class="add-btn" title="Add to order">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="starter">
+      <div class="card-img-wrap">
+        <span class="card-badge badge-new">New</span>
+        <img src="https://images.unsplash.com/photo-1553621042-f6e147245754?w=480&h=340&fit=crop&auto=format" alt="Tuna Crudo" loading="lazy" />
+      </div>
+      <div class="card-body">
+        <div class="card-name">Tuna Crudo</div>
+        <div class="card-serving">
+          Sashimi-grade yellowfin, yuzu dressing, cucumber, sesame, micro herbs
+          <br>
+          <span class="serve-tag">🍽 Serves 1</span>
+          <span class="serve-tag">⚖️ 120g</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-price">$19</span>
+          <button class="add-btn" title="Add to order">+</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /grid -->
+
+  <!-- MAINS -->
+  <div class="category-label" data-section="main">🥩 Mains</div>
+  <div class="grid">
+
+    <div class="card" data-cat="main">
+      <div class="card-img-wrap">
+        <span class="card-badge badge-chef">Chef's Pick</span>
+        <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=480&h=340&fit=crop&auto=format" alt="Ribeye Steak" loading="lazy" />
+      </div>
+      <div class="card-body">
+        <div class="card-name">Dry-Aged Ribeye</div>
+        <div class="card-serving">
+          28-day aged ribeye, chimichurri, roasted garlic butter, watercress
+          <br>
+          <span class="serve-tag">🍽 Serves 1</span>
+          <span class="serve-tag">⚖️ 300g</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-price">$58</span>
+          <button class="add-btn" title="Add to order">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="main">
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=480&h=340&fit=crop&auto=format" alt="Salmon" loading="lazy" />
+      </div>
+      <div class="card-body">
+        <div class="card-name">Wood-Fired Salmon</div>
+        <div class="card-serving">
+          Atlantic salmon fillet, miso glaze, bok choy, pickled ginger, dashi broth
+          <br>
+          <span class="serve-tag">🍽 Serves 1</span>
+          <span class="serve-tag">⚖️ 220g fillet</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-price">$38</span>
+          <button class="add-btn" title="Add to order">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="main">
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=480&h=340&fit=crop&auto=format" alt="Pasta" loading="lazy" />
+      </div>
+      <div class="card-body">
+        <div class="card-name">Pasta Carbonara</div>
+        <div class="card-serving">
+          Hand-rolled spaghetti, guanciale, egg yolk, aged pecorino, black pepper
+          <br>
+          <span class="serve-tag">🍽 Serves 1</span>
+          <span class="serve-tag">⚖️ 320g</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-price">$28</span>
+          <button class="add-btn" title="Add to order">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="main">
+      <div class="card-img-wrap">
+        <span class="card-badge badge-veg">Veg</span>
+        <img src="https://images.unsplash.com/photo-1476124369491-e7addf5db371?w=480&h=340&fit=crop&auto=format" alt="Risotto" loading="lazy" />
+      </div>
+      <div class="card-body">
+        <div class="card-name">Wild Mushroom Risotto</div>
+        <div class="card-serving">
+          Arborio rice, porcini &amp; shiitake, truffle oil, aged parmesan, crispy sage
+          <br>
+          <span class="serve-tag">🍽 Serves 1</span>
+          <span class="serve-tag">⚖️ 350g</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-price">$29</span>
+          <button class="add-btn" title="Add to order">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="main">
+      <div class="card-img-wrap">
+        <span class="card-badge badge-spicy">Spicy</span>
+        <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=480&h=340&fit=crop&auto=format" alt="Burger" loading="lazy" />
+      </div>
+      <div class="card-body">
+        <div class="card-name">Smash Burger</div>
+        <div class="card-serving">
+          Double beef patty, smoked cheddar, jalapeño aioli, pickles, brioche bun, fries
+          <br>
+          <span class="serve-tag">🍽 Serves 1</span>
+          <span class="serve-tag">🍔 With fries</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-price">$26</span>
+          <button class="add-btn" title="Add to order">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="main">
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=480&h=340&fit=crop&auto=format" alt="Pizza" loading="lazy" />
+      </div>
+      <div class="card-body">
+        <div class="card-name">Margherita Pizza</div>
+        <div class="card-serving">
+          Wood-fired base, San Marzano tomato, fresh mozzarella, basil, olive oil
+          <br>
+          <span class="serve-tag">🍽 Serves 1–2</span>
+          <span class="serve-tag">📏 12 inch</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-price">$24</span>
+          <button class="add-btn" title="Add to order">+</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /grid -->
+
+  <!-- SIDES -->
+  <div class="category-label" data-section="side">🍟 Sides</div>
+  <div class="grid">
+
+    <div class="card" data-cat="side">
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1573080496219-bb964701c816?w=480&h=340&fit=crop&auto=format" alt="Fries" loading="lazy" />
+      </div>
+      <div class="card-body">
+        <div class="card-name">Twice-Cooked Fries</div>
+        <div class="card-serving">
+          Duck-fat fries, rosemary salt, smoked aioli
+          <br>
+          <span class="serve-tag">🍽 Serves 2</span>
+          <span class="serve-tag">⚖️ 200g</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-price">$9</span>
+          <button class="add-btn" title="Add to order">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="side">
+      <div class="card-img-wrap">
+        <span class="card-badge badge-veg">Veg</span>
+        <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=480&h=340&fit=crop&auto=format" alt="Salad" loading="lazy" />
+      </div>
+      <div class="card-body">
+        <div class="card-name">Garden Side Salad</div>
+        <div class="card-serving">
+          Mixed greens, cherry tomatoes, cucumber, house vinaigrette
+          <br>
+          <span class="serve-tag">🍽 Serves 1–2</span>
+          <span class="serve-tag">⚖️ 180g</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-price">$8</span>
+          <button class="add-btn" title="Add to order">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="side">
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=480&h=340&fit=crop&auto=format" alt="Mac and Cheese" loading="lazy" />
+      </div>
+      <div class="card-body">
+        <div class="card-name">Mac &amp; Cheese Croquettes</div>
+        <div class="card-serving">
+          Crispy panko, four-cheese blend, jalapeño dipping sauce
+          <br>
+          <span class="serve-tag">🍽 Serves 2</span>
+          <span class="serve-tag">🧆 4 pieces</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-price">$12</span>
+          <button class="add-btn" title="Add to order">+</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /grid -->
+
+  <!-- DESSERTS -->
+  <div class="category-label" data-section="dessert">🍮 Desserts</div>
+  <div class="grid">
+
+    <div class="card" data-cat="dessert">
+      <div class="card-img-wrap">
+        <span class="card-badge badge-chef">Chef's Pick</span>
+        <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=480&h=340&fit=crop&auto=format" alt="Chocolate Cake" loading="lazy" />
+      </div>
+      <div class="card-body">
+        <div class="card-name">Chocolate Fondant</div>
+        <div class="card-serving">
+          Warm dark chocolate fondant, salted caramel core, vanilla bean ice cream
+          <br>
+          <span class="serve-tag">🍽 Serves 1</span>
+          <span class="serve-tag">🍫 Valrhona 70%</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-price">$14</span>
+          <button class="add-btn" title="Add to order">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="dessert">
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1470124182917-cc6e71b22ecc?w=480&h=340&fit=crop&auto=format" alt="Crème Brûlée" loading="lazy" />
+      </div>
+      <div class="card-body">
+        <div class="card-name">Crème Brûlée</div>
+        <div class="card-serving">
+          Classic vanilla custard, caramelised sugar crust, fresh seasonal berries
+          <br>
+          <span class="serve-tag">🍽 Serves 1</span>
+          <span class="serve-tag">🥣 150ml ramekin</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-price">$12</span>
+          <button class="add-btn" title="Add to order">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="dessert">
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=480&h=340&fit=crop&auto=format" alt="Ice Cream" loading="lazy" />
+      </div>
+      <div class="card-body">
+        <div class="card-name">Affogato</div>
+        <div class="card-serving">
+          Double espresso poured over house-made vanilla gelato, almond biscotti
+          <br>
+          <span class="serve-tag">🍽 Serves 1</span>
+          <span class="serve-tag">☕ Double shot</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-price">$10</span>
+          <button class="add-btn" title="Add to order">+</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /grid -->
+
+  <!-- DRINKS -->
+  <div class="category-label" data-section="drink">🍹 Drinks</div>
+  <div class="grid">
+
+    <div class="card" data-cat="drink">
+      <div class="card-img-wrap">
+        <span class="card-badge badge-sig">Signature</span>
+        <img src="https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=480&h=340&fit=crop&auto=format" alt="Cocktail" loading="lazy" />
+      </div>
+      <div class="card-body">
+        <div class="card-name">Ember Sour</div>
+        <div class="card-serving">
+          Bourbon, smoked honey syrup, fresh lemon juice, egg white, aromatic bitters
+          <br>
+          <span class="serve-tag">🍹 Single serve</span>
+          <span class="serve-tag">🥃 200ml</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-price">$18</span>
+          <button class="add-btn" title="Add to order">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="drink">
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=480&h=340&fit=crop&auto=format" alt="Wine" loading="lazy" />
+      </div>
+      <div class="card-body">
+        <div class="card-name">House Red — Malbec</div>
+        <div class="card-serving">
+          Mendoza, Argentina — dark fruit, velvety tannins, smooth oak finish
+          <br>
+          <span class="serve-tag">🍷 150ml glass</span>
+          <span class="serve-tag">🍾 Bottle $52</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-price">$13</span>
+          <button class="add-btn" title="Add to order">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="drink">
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=480&h=340&fit=crop&auto=format" alt="Coffee" loading="lazy" />
+      </div>
+      <div class="card-body">
+        <div class="card-name">Specialty Coffee</div>
+        <div class="card-serving">
+          Single origin espresso — available as espresso, flat white, latte, or cappuccino
+          <br>
+          <span class="serve-tag">☕ Single serve</span>
+          <span class="serve-tag">🥛 Oat milk +$1</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-price">$6</span>
+          <button class="add-btn" title="Add to order">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-cat="drink">
+      <div class="card-img-wrap">
+        <span class="card-badge badge-nonalc">Non-Alc</span>
+        <img src="https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=480&h=340&fit=crop&auto=format" alt="Lemonade" loading="lazy" />
+      </div>
+      <div class="card-body">
+        <div class="card-name">House Lemonade</div>
+        <div class="card-serving">
+          Fresh lemon, honey syrup, mint, sparkling water — made to order
+          <br>
+          <span class="serve-tag">🍹 Single serve</span>
+          <span class="serve-tag">🥤 400ml</span>
+        </div>
+        <div class="card-footer">
+          <span class="card-price">$7</span>
+          <button class="add-btn" title="Add to order">+</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /grid -->
+
+</div><!-- /grid-wrapper -->
+
+<footer>
+  <p>📍 42 Firewood Lane, Melbourne VIC 3000</p>
+  <p>📞 <a href="tel:+61399990000">(03) 9999 0000</a> &nbsp;·&nbsp; ✉ <a href="mailto:hello@emberandoak.com.au">hello@emberandoak.com.au</a></p>
+  <p style="margin-top:12px; opacity:.6; font-size:.74rem;">
+    Prices include GST &nbsp;·&nbsp; Please inform staff of any dietary requirements<br>
+    10% surcharge on public holidays
+  </p>
+</footer>
+
+<script>
+  // ── FILTER TABS ──
+  const tabs = document.querySelectorAll('.tab');
+  const cards = document.querySelectorAll('.card');
+  const categoryLabels = document.querySelectorAll('.category-label');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+
+      const filter = tab.dataset.filter;
+
+      cards.forEach(card => {
+        card.classList.toggle('hidden', filter !== 'all' && card.dataset.cat !== filter);
+      });
+
+      categoryLabels.forEach(label => {
+        label.style.display = (filter === 'all' || label.dataset.section === filter) ? '' : 'none';
+        // hide the sibling grid too
+        const grid = label.nextElementSibling;
+        if (grid) grid.style.display = (filter === 'all' || label.dataset.section === filter) ? '' : 'none';
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
