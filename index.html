@@ -3,777 +3,741 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ember & Oak — Menu</title>
+  <title>Kurdistan Restaurant — Menu</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
     :root {
-      --bg: #f7f4ef;
-      --surface: #ffffff;
-      --accent: #b5451b;
-      --accent2: #e07b50;
-      --text: #1a1208;
-      --muted: #7a6a58;
-      --border: #e8e0d4;
-      --tab-bg: #1a1208;
+      --bg:           #090806;
+      --surface:      #131109;
+      --card:         #1c1912;
+      --accent:       #d4933a;
+      --accent-lt:    #f0b55a;
+      --glow:         rgba(212,147,58,.28);
+      --text:         #f2ede4;
+      --muted:        #7a6d58;
+      --border:       rgba(255,255,255,.07);
+      --modal-bg:     #171410;
     }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior: smooth; }
 
     body {
       background: var(--bg);
       color: var(--text);
-      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-family: 'Inter', sans-serif;
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    /* ── HERO ── */
+    /* ════════════════════════════════
+       HERO
+    ════════════════════════════════ */
     .hero {
-      background: var(--tab-bg);
-      color: #fff;
+      height: 100dvh;
+      min-height: 580px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       text-align: center;
-      padding: 48px 24px 36px;
       position: relative;
       overflow: hidden;
+      padding: 24px;
     }
 
-    .hero::after {
-      content: '';
+    /* animated orbs */
+    .orb {
       position: absolute;
-      inset: 0;
-      background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(224,123,80,.25) 0%, transparent 70%);
+      border-radius: 50%;
+      filter: blur(80px);
       pointer-events: none;
+      animation: orb-drift ease-in-out infinite;
+    }
+    .orb-a { width:420px;height:420px; background:rgba(212,147,58,.09); top:-140px; right:-140px; animation-duration:18s; }
+    .orb-b { width:280px;height:280px; background:rgba(180,55,18,.07);  bottom:-80px; left:-80px;  animation-duration:14s; animation-delay:-6s; }
+    .orb-c { width:200px;height:200px; background:rgba(212,147,58,.05); bottom:20%;  right:10%;   animation-duration:22s; animation-delay:-10s; }
+
+    @keyframes orb-drift {
+      0%,100% { transform:translate(0,0) scale(1); }
+      33%      { transform:translate(24px,-18px) scale(1.08); }
+      66%      { transform:translate(-16px,12px)  scale(.94); }
     }
 
-    .hero-icon {
-      font-size: 2.4rem;
-      margin-bottom: 12px;
-      display: block;
+    /* noise grain overlay */
+    .hero::after {
+      content:'';
+      position:absolute; inset:0;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+      opacity:.35;
+      pointer-events:none;
+    }
+
+    .hero-inner { position:relative; z-index:1; }
+
+    /* logo ring */
+    .logo-ring {
+      width:88px; height:88px;
+      border-radius:50%;
+      border:1.5px solid var(--accent);
+      display:flex; align-items:center; justify-content:center;
+      font-size:2.2rem;
+      margin:0 auto 30px;
+      position:relative;
+      animation:ring-glow 3.5s ease-in-out infinite;
+    }
+    .logo-ring::before, .logo-ring::after {
+      content:''; position:absolute; border-radius:50%; border:1px solid var(--accent);
+      animation:ring-expand 3.5s ease-in-out infinite;
+    }
+    .logo-ring::before { inset:-10px; border-color:rgba(212,147,58,.3); }
+    .logo-ring::after  { inset:-20px; border-color:rgba(212,147,58,.1); animation-delay:.3s; }
+
+    @keyframes ring-glow {
+      0%,100% { box-shadow:0 0 16px var(--glow); }
+      50%      { box-shadow:0 0 44px var(--glow), 0 0 80px rgba(212,147,58,.1); }
+    }
+    @keyframes ring-expand {
+      0%,100% { transform:scale(1); opacity:1; }
+      50%      { transform:scale(1.12); opacity:.4; }
     }
 
     .hero h1 {
-      font-size: clamp(1.8rem, 6vw, 2.8rem);
-      font-weight: 700;
-      letter-spacing: .04em;
+      font-family:'Cormorant Garamond', serif;
+      font-size: clamp(3rem, 11vw, 5.5rem);
+      font-weight:700;
+      line-height:1;
+      letter-spacing:.02em;
+      background:linear-gradient(120deg, #f2ede4 0%, var(--accent-lt) 45%, #f2ede4 100%);
+      background-size:200% auto;
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      background-clip:text;
+      animation:text-shine 5s linear infinite;
     }
 
-    .hero p {
-      margin-top: 6px;
-      font-size: .9rem;
-      color: var(--accent2);
-      letter-spacing: .15em;
-      text-transform: uppercase;
+    @keyframes text-shine {
+      0%  { background-position:0% center; }
+      100%{ background-position:200% center; }
+    }
+
+    .hero-tag {
+      margin-top:12px;
+      font-size:.75rem;
+      letter-spacing:.28em;
+      text-transform:uppercase;
+      color:var(--accent);
+      font-weight:500;
+    }
+
+    .hero-line {
+      width:56px; height:1px;
+      background:linear-gradient(90deg,transparent,var(--accent),transparent);
+      margin:20px auto;
     }
 
     .hero-hours {
-      margin-top: 14px;
-      font-size: .78rem;
-      color: rgba(255,255,255,.5);
-      letter-spacing: .05em;
+      font-size:.78rem;
+      color:var(--muted);
+      letter-spacing:.06em;
     }
 
-    /* ── TABS ── */
-    .tabs {
-      background: var(--tab-bg);
-      display: flex;
-      overflow-x: auto;
-      gap: 4px;
-      padding: 0 16px 16px;
-      scrollbar-width: none;
-      position: sticky;
-      top: 0;
-      z-index: 20;
+    .scroll-cue {
+      position:absolute; bottom:30px; left:50%;
+      transform:translateX(-50%);
+      display:flex; flex-direction:column; align-items:center; gap:8px;
+      color:var(--muted); font-size:.65rem; letter-spacing:.18em; text-transform:uppercase;
+      animation:cue-bounce 2.2s ease-in-out infinite;
+    }
+    .scroll-cue .chevron {
+      width:18px; height:18px;
+      border-right:1.5px solid var(--accent);
+      border-bottom:1.5px solid var(--accent);
+      transform:rotate(45deg);
+    }
+    @keyframes cue-bounce {
+      0%,100%{ transform:translateX(-50%) translateY(0);   opacity:.5; }
+      50%    { transform:translateX(-50%) translateY(9px);  opacity:1;  }
     }
 
-    .tabs::-webkit-scrollbar { display: none; }
+    /* ════════════════════════════════
+       STICKY NAV
+    ════════════════════════════════ */
+    .nav {
+      position:sticky; top:0; z-index:80;
+      background:rgba(9,8,6,.88);
+      backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px);
+      border-bottom:1px solid var(--border);
+      padding:10px 16px;
+      display:flex; align-items:center; gap:8px;
+      overflow-x:auto; scrollbar-width:none;
+    }
+    .nav::-webkit-scrollbar { display:none; }
 
-    .tab {
-      flex: none;
-      padding: 8px 18px;
-      border-radius: 999px;
-      font-size: .8rem;
-      font-weight: 600;
-      letter-spacing: .06em;
-      text-transform: uppercase;
-      cursor: pointer;
-      border: 1.5px solid rgba(255,255,255,.15);
-      background: transparent;
-      color: rgba(255,255,255,.55);
-      transition: all .2s;
-      white-space: nowrap;
+    .nav-pill {
+      flex:none;
+      display:flex; align-items:center; gap:5px;
+      padding:7px 16px;
+      border-radius:999px;
+      font-size:.75rem; font-weight:600; letter-spacing:.07em; text-transform:uppercase;
+      cursor:pointer;
+      border:1px solid var(--border);
+      background:transparent;
+      color:var(--muted);
+      transition:all .25s;
+      white-space:nowrap;
+    }
+    .nav-pill.active {
+      background:var(--accent);
+      border-color:var(--accent);
+      color:#090806;
+      box-shadow:0 0 18px rgba(212,147,58,.45);
+    }
+    .nav-pill:hover:not(.active) {
+      border-color:rgba(212,147,58,.35);
+      color:var(--accent);
     }
 
-    .tab.active, .tab:hover {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
+    .nav-cart {
+      margin-left:auto; flex:none;
+      display:flex; align-items:center; gap:6px;
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:999px;
+      padding:7px 14px;
+      font-size:.75rem; font-weight:600; color:var(--muted);
+      transition:all .25s;
+      cursor:default;
+    }
+    .nav-cart.has-items {
+      border-color:rgba(212,147,58,.4);
+      color:var(--accent-lt);
+    }
+    .cart-count { font-weight:800; }
+
+    /* ════════════════════════════════
+       MENU BODY
+    ════════════════════════════════ */
+    .menu-body { padding-bottom:80px; }
+
+    .cat-section { padding-top:52px; }
+
+    .cat-header {
+      padding:0 20px 18px;
+      display:flex; align-items:flex-end; justify-content:space-between;
     }
 
-    /* ── GRID ── */
-    .grid-wrapper {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 32px 16px 64px;
+    .cat-title {
+      font-family:'Cormorant Garamond', serif;
+      font-size:2.1rem; font-weight:700; line-height:1;
+    }
+    .cat-title small {
+      display:block;
+      font-family:'Inter', sans-serif;
+      font-size:.62rem; letter-spacing:.22em; text-transform:uppercase;
+      color:var(--accent); font-weight:600; margin-bottom:4px;
     }
 
-    .category-label {
-      font-size: .72rem;
-      font-weight: 700;
-      letter-spacing: .18em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin: 36px 0 16px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    .cat-count { font-size:.72rem; color:var(--muted); }
+
+    /* horizontal scroll row */
+    .h-row {
+      display:flex; gap:14px;
+      overflow-x:auto; scroll-snap-type:x mandatory;
+      scrollbar-width:none; -webkit-overflow-scrolling:touch;
+      padding:4px 20px 20px;
+    }
+    .h-row::-webkit-scrollbar { display:none; }
+
+    /* ════════════════════════════════
+       MENU CARD
+    ════════════════════════════════ */
+    .mcard {
+      flex:none;
+      width:192px; height:286px;
+      border-radius:22px;
+      overflow:hidden;
+      position:relative;
+      cursor:pointer;
+      scroll-snap-align:start;
+      border:1px solid var(--border);
+      background:var(--card);
+      transition:transform .3s, box-shadow .3s;
+      opacity:0;
+      animation:card-in .5s forwards;
+    }
+    .mcard:hover { transform:translateY(-6px) scale(1.02); box-shadow:0 24px 48px rgba(0,0,0,.55),0 0 28px rgba(212,147,58,.12); }
+    .mcard:active { transform:scale(.97); }
+
+    @keyframes card-in {
+      to { opacity:1; transform:translateY(0); }
     }
 
-    .category-label::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: var(--border);
+    .mcard img {
+      width:100%; height:100%; object-fit:cover;
+      transition:transform .5s;
+    }
+    .mcard:hover img { transform:scale(1.07); }
+
+    .mcard-overlay {
+      position:absolute; inset:0;
+      background:linear-gradient(to bottom,
+        rgba(0,0,0,0) 28%,
+        rgba(0,0,0,.35) 52%,
+        rgba(0,0,0,.82) 76%,
+        rgba(0,0,0,.96) 100%
+      );
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 20px;
+    .mcard-badge {
+      position:absolute; top:11px; left:11px;
+      font-size:.58rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+      padding:3px 8px; border-radius:999px;
+      backdrop-filter:blur(10px);
+    }
+    .b-chef  { background:rgba(212,147,58,.88); color:#090806; }
+    .b-veg   { background:rgba(45,122,45,.88);  color:#fff; }
+    .b-spicy { background:rgba(192,57,43,.88);  color:#fff; }
+    .b-new   { background:rgba(26,95,168,.88);  color:#fff; }
+    .b-sig   { background:rgba(123,78,166,.88); color:#fff; }
+
+    .mcard-info {
+      position:absolute; bottom:0; left:0; right:0;
+      padding:14px;
+    }
+    .mcard-name {
+      font-size:.9rem; font-weight:700; line-height:1.25;
+      color:#fff; margin-bottom:9px;
+    }
+    .mcard-foot {
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .mcard-price {
+      font-size:1.1rem; font-weight:800;
+      color:var(--accent-lt);
+    }
+    .mcard-add {
+      width:30px; height:30px; border-radius:50%;
+      background:var(--accent); border:none; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.2rem; font-weight:700; color:#090806; line-height:1;
+      transition:all .2s;
+    }
+    .mcard-add:hover { background:var(--accent-lt); transform:scale(1.15); }
+    .mcard-add.added { background:#2d7a2d; animation:pop .3s; }
+    @keyframes pop { 0%,100%{transform:scale(1)} 50%{transform:scale(1.3)} }
+
+    /* ════════════════════════════════
+       BOTTOM-SHEET MODAL
+    ════════════════════════════════ */
+    .overlay {
+      position:fixed; inset:0; z-index:200;
+      background:rgba(0,0,0,0);
+      pointer-events:none;
+      transition:background .35s;
+      display:flex; align-items:flex-end;
+    }
+    .overlay.open {
+      background:rgba(0,0,0,.78);
+      pointer-events:all;
+      backdrop-filter:blur(6px);
+      -webkit-backdrop-filter:blur(6px);
     }
 
-    /* ── CARD ── */
-    .card {
-      background: var(--surface);
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 2px 12px rgba(0,0,0,.07);
-      border: 1px solid var(--border);
-      transition: transform .2s, box-shadow .2s;
-      display: flex;
-      flex-direction: column;
+    .sheet {
+      width:100%; max-width:580px; margin:0 auto;
+      background:var(--modal-bg);
+      border-radius:28px 28px 0 0;
+      overflow:hidden;
+      transform:translateY(100%);
+      transition:transform .42s cubic-bezier(.32,.72,0,1);
+      max-height:92dvh;
+      display:flex; flex-direction:column;
+    }
+    .overlay.open .sheet { transform:translateY(0); }
+
+    .sheet-handle {
+      width:38px; height:4px;
+      background:rgba(255,255,255,.12); border-radius:2px;
+      margin:13px auto 0; flex-shrink:0;
     }
 
-    .card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 10px 28px rgba(0,0,0,.12);
+    .sheet-close {
+      position:absolute; top:16px; right:16px; z-index:1;
+      width:32px; height:32px; border-radius:50%;
+      background:rgba(0,0,0,.5); border:1px solid var(--border);
+      color:var(--muted); font-size:1.1rem;
+      display:flex; align-items:center; justify-content:center;
+      cursor:pointer; transition:all .2s;
+    }
+    .sheet-close:hover { background:rgba(255,255,255,.1); color:var(--text); }
+
+    .sheet-img-wrap { position:relative; flex-shrink:0; }
+    .sheet-img {
+      width:100%; height:230px; object-fit:cover;
+      display:block; margin-top:10px;
+    }
+    .sheet-img-overlay {
+      position:absolute; inset:0;
+      background:linear-gradient(to top, var(--modal-bg) 0%, transparent 60%);
     }
 
-    /* hidden by default when filtering */
-    .card.hidden { display: none; }
+    .sheet-body { padding:20px 24px 32px; overflow-y:auto; flex:1; }
 
-    .card-img-wrap {
-      position: relative;
-      width: 100%;
-      padding-top: 68%;
-      overflow: hidden;
-      background: #e8e0d4;
+    .sheet-badges { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+    .sheet-badge {
+      font-size:.62rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+      padding:3px 10px; border-radius:999px;
     }
 
-    .card-img-wrap img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform .4s;
+    .sheet-name {
+      font-family:'Cormorant Garamond', serif;
+      font-size:1.9rem; font-weight:700; line-height:1.15;
+      margin-bottom:10px;
     }
 
-    .card:hover .card-img-wrap img { transform: scale(1.06); }
-
-    .card-badge {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      font-size: .65rem;
-      font-weight: 700;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      padding: 3px 9px;
-      border-radius: 999px;
+    .sheet-desc {
+      font-size:.83rem; color:var(--muted); line-height:1.65;
+      margin-bottom:16px;
     }
 
-    .badge-chef   { background: #b5451b; color: #fff; }
-    .badge-veg    { background: #2d7a2d; color: #fff; }
-    .badge-spicy  { background: #c0392b; color: #fff; }
-    .badge-new    { background: #1a5fa8; color: #fff; }
-    .badge-sig    { background: #7b4ea6; color: #fff; }
-    .badge-nonalc { background: #2e7d6b; color: #fff; }
-
-    .card-body {
-      padding: 16px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
+    .sheet-tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:24px; }
+    .sheet-tag {
+      display:flex; align-items:center; gap:4px;
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--border);
+      border-radius:8px; padding:4px 10px;
+      font-size:.7rem; color:var(--muted);
     }
 
-    .card-name {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--text);
-      line-height: 1.3;
+    .sheet-foot {
+      display:flex; align-items:center; justify-content:space-between;
+      padding-top:16px; border-top:1px solid var(--border);
+    }
+    .sheet-price {
+      font-family:'Cormorant Garamond', serif;
+      font-size:2.4rem; font-weight:700; color:var(--accent-lt);
+    }
+    .sheet-add {
+      display:flex; align-items:center; gap:8px;
+      background:var(--accent); color:#090806;
+      border:none; border-radius:999px;
+      padding:13px 26px;
+      font-size:.82rem; font-weight:700; letter-spacing:.06em;
+      cursor:pointer; transition:all .2s;
+    }
+    .sheet-add:hover { background:var(--accent-lt); transform:scale(1.03); }
+    .sheet-add.added { background:#2d7a2d; color:#fff; }
+
+    /* ════════════════════════════════
+       TOAST
+    ════════════════════════════════ */
+    .toast {
+      position:fixed; bottom:28px; left:50%;
+      transform:translateX(-50%) translateY(80px);
+      background:var(--accent); color:#090806;
+      padding:11px 22px; border-radius:999px;
+      font-size:.8rem; font-weight:700;
+      z-index:400; pointer-events:none;
+      transition:transform .35s cubic-bezier(.32,.72,0,1);
+      white-space:nowrap;
+      box-shadow:0 8px 24px rgba(0,0,0,.4);
+    }
+    .toast.show { transform:translateX(-50%) translateY(0); }
+
+    /* ════════════════════════════════
+       FOOTER
+    ════════════════════════════════ */
+    .site-footer {
+      background:var(--surface);
+      border-top:1px solid var(--border);
+      text-align:center; padding:40px 24px;
+      font-size:.78rem; color:var(--muted); line-height:2.2;
+    }
+    .site-footer a { color:var(--accent); text-decoration:none; }
+    .site-footer .f-name {
+      font-family:'Cormorant Garamond', serif;
+      font-size:1.4rem; font-weight:700; color:var(--text);
+      display:block; margin-bottom:8px;
     }
 
-    .card-serving {
-      margin-top: 6px;
-      font-size: .78rem;
-      color: var(--muted);
-      line-height: 1.45;
-      flex: 1;
-    }
-
-    .card-serving .serve-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 2px 8px;
-      font-size: .7rem;
-      color: var(--muted);
-      margin-top: 8px;
-      margin-right: 4px;
-    }
-
-    .card-footer {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .card-price {
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: var(--accent);
-    }
-
-    .add-btn {
-      width: 32px; height: 32px;
-      border-radius: 50%;
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      font-size: 1.3rem;
-      cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      transition: background .2s, transform .15s;
-      line-height: 1;
-    }
-
-    .add-btn:hover { background: #8f3512; transform: scale(1.1); }
-
-    /* ── FOOTER ── */
-    footer {
-      background: var(--tab-bg);
-      color: rgba(255,255,255,.5);
-      text-align: center;
-      padding: 32px 24px;
-      font-size: .8rem;
-      line-height: 2;
-    }
-
-    footer a { color: var(--accent2); text-decoration: none; }
-
-    /* ── PLACEHOLDER shimmer while image loads ── */
-    .card-img-wrap::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, #e8e0d4 25%, #f2ede6 50%, #e8e0d4 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.4s infinite;
-    }
-
-    @keyframes shimmer {
-      0%   { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
-
-    .card-img-wrap img { position: absolute; z-index: 1; }
+    /* stagger card animation delays */
+    .h-row .mcard:nth-child(1){ animation-delay:.05s }
+    .h-row .mcard:nth-child(2){ animation-delay:.12s }
+    .h-row .mcard:nth-child(3){ animation-delay:.19s }
+    .h-row .mcard:nth-child(4){ animation-delay:.26s }
+    .h-row .mcard:nth-child(5){ animation-delay:.33s }
+    .h-row .mcard:nth-child(6){ animation-delay:.40s }
   </style>
 </head>
 <body>
 
-<!-- HERO -->
+<!-- ══ HERO ══ -->
 <header class="hero">
-  <span class="hero-icon">🔥</span>
-  <h1>Ember &amp; Oak</h1>
-  <p>Wood-Fired Kitchen &amp; Bar</p>
-  <p class="hero-hours">Mon–Thu 5 pm–11 pm &nbsp;·&nbsp; Fri–Sat 5 pm–1 am &nbsp;·&nbsp; Sun 4 pm–10 pm</p>
+  <div class="orb orb-a"></div>
+  <div class="orb orb-b"></div>
+  <div class="orb orb-c"></div>
+  <div class="hero-inner">
+    <div class="logo-ring">🍽</div>
+    <h1>Kurdistan</h1>
+    <p class="hero-tag">Authentic Kurdish Cuisine</p>
+    <div class="hero-line"></div>
+    <p class="hero-hours">Sun–Thu &nbsp;12 pm – 12 am &nbsp;·&nbsp; Fri–Sat &nbsp;12 pm – 2 am</p>
+  </div>
+  <div class="scroll-cue"><div class="chevron"></div>Scroll to explore</div>
 </header>
 
-<!-- TABS -->
-<nav class="tabs">
-  <button class="tab active" data-filter="all">All</button>
-  <button class="tab" data-filter="starter">Starters</button>
-  <button class="tab" data-filter="main">Mains</button>
-  <button class="tab" data-filter="side">Sides</button>
-  <button class="tab" data-filter="dessert">Desserts</button>
-  <button class="tab" data-filter="drink">Drinks</button>
+<!-- ══ STICKY NAV ══ -->
+<nav class="nav" id="nav">
+  <button class="nav-pill active" data-cat="starters">🥗 Starters</button>
+  <button class="nav-pill" data-cat="mains">🥩 Mains</button>
+  <button class="nav-pill" data-cat="sides">🍟 Sides</button>
+  <button class="nav-pill" data-cat="desserts">🍮 Desserts</button>
+  <button class="nav-pill" data-cat="drinks">🍹 Drinks</button>
+  <div class="nav-cart" id="cartBadge">🛒 <span class="cart-count" id="cartCount">0</span> items</div>
 </nav>
 
-<!-- MENU GRID -->
-<div class="grid-wrapper">
+<!-- ══ MENU ══ -->
+<main class="menu-body" id="menuBody"></main>
 
-  <!-- STARTERS -->
-  <div class="category-label" data-section="starter">🥗 Starters</div>
-  <div class="grid">
-
-    <div class="card" data-cat="starter">
-      <div class="card-img-wrap">
-        <span class="card-badge badge-chef">Chef's Pick</span>
-        <img src="https://images.unsplash.com/photo-1572695157366-5e585ab2b69f?w=480&h=340&fit=crop&auto=format" alt="Bruschetta" loading="lazy" />
-      </div>
-      <div class="card-body">
-        <div class="card-name">Charred Bruschetta</div>
-        <div class="card-serving">
-          Grilled sourdough, roasted tomatoes, fresh basil, aged balsamic, burrata cream
-          <br>
-          <span class="serve-tag">🍽 Serves 1–2</span>
-          <span class="serve-tag">🥖 3 pieces</span>
-        </div>
-        <div class="card-footer">
-          <span class="card-price">$14</span>
-          <button class="add-btn" title="Add to order">+</button>
-        </div>
+<!-- ══ MODAL SHEET ══ -->
+<div class="overlay" id="overlay" onclick="closeSheet(event)">
+  <div class="sheet" id="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeModal()">✕</button>
+    <div class="sheet-img-wrap">
+      <img class="sheet-img" id="sImg" src="" alt="" />
+      <div class="sheet-img-overlay"></div>
+    </div>
+    <div class="sheet-body">
+      <div class="sheet-badges" id="sBadges"></div>
+      <div class="sheet-name"  id="sName"></div>
+      <div class="sheet-desc"  id="sDesc"></div>
+      <div class="sheet-tags"  id="sTags"></div>
+      <div class="sheet-foot">
+        <div class="sheet-price" id="sPrice"></div>
+        <button class="sheet-add" id="sAddBtn" onclick="addFromSheet()">+ Add to order</button>
       </div>
     </div>
+  </div>
+</div>
 
-    <div class="card" data-cat="starter">
-      <div class="card-img-wrap">
-        <span class="card-badge badge-spicy">Spicy</span>
-        <img src="https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=480&h=340&fit=crop&auto=format" alt="Calamari" loading="lazy" />
-      </div>
-      <div class="card-body">
-        <div class="card-name">Crispy Calamari</div>
-        <div class="card-serving">
-          Flash-fried rings, smoked paprika aioli, chili flakes, fresh lemon
-          <br>
-          <span class="serve-tag">🍽 Serves 1–2</span>
-          <span class="serve-tag">⚖️ 200g</span>
-        </div>
-        <div class="card-footer">
-          <span class="card-price">$15</span>
-          <button class="add-btn" title="Add to order">+</button>
-        </div>
-      </div>
-    </div>
+<!-- ══ TOAST ══ -->
+<div class="toast" id="toast"></div>
 
-    <div class="card" data-cat="starter">
-      <div class="card-img-wrap">
-        <span class="card-badge badge-veg">Veg</span>
-        <img src="https://images.unsplash.com/photo-1547592166-23ac45744acd?w=480&h=340&fit=crop&auto=format" alt="Soup" loading="lazy" />
-      </div>
-      <div class="card-body">
-        <div class="card-name">Roasted Tomato Soup</div>
-        <div class="card-serving">
-          Slow-roasted vine tomatoes, cream, fresh basil oil, crusty bread side
-          <br>
-          <span class="serve-tag">🍽 Serves 1</span>
-          <span class="serve-tag">🥣 400ml</span>
-        </div>
-        <div class="card-footer">
-          <span class="card-price">$13</span>
-          <button class="add-btn" title="Add to order">+</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card" data-cat="starter">
-      <div class="card-img-wrap">
-        <span class="card-badge badge-new">New</span>
-        <img src="https://images.unsplash.com/photo-1553621042-f6e147245754?w=480&h=340&fit=crop&auto=format" alt="Tuna Crudo" loading="lazy" />
-      </div>
-      <div class="card-body">
-        <div class="card-name">Tuna Crudo</div>
-        <div class="card-serving">
-          Sashimi-grade yellowfin, yuzu dressing, cucumber, sesame, micro herbs
-          <br>
-          <span class="serve-tag">🍽 Serves 1</span>
-          <span class="serve-tag">⚖️ 120g</span>
-        </div>
-        <div class="card-footer">
-          <span class="card-price">$19</span>
-          <button class="add-btn" title="Add to order">+</button>
-        </div>
-      </div>
-    </div>
-
-  </div><!-- /grid -->
-
-  <!-- MAINS -->
-  <div class="category-label" data-section="main">🥩 Mains</div>
-  <div class="grid">
-
-    <div class="card" data-cat="main">
-      <div class="card-img-wrap">
-        <span class="card-badge badge-chef">Chef's Pick</span>
-        <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=480&h=340&fit=crop&auto=format" alt="Ribeye Steak" loading="lazy" />
-      </div>
-      <div class="card-body">
-        <div class="card-name">Dry-Aged Ribeye</div>
-        <div class="card-serving">
-          28-day aged ribeye, chimichurri, roasted garlic butter, watercress
-          <br>
-          <span class="serve-tag">🍽 Serves 1</span>
-          <span class="serve-tag">⚖️ 300g</span>
-        </div>
-        <div class="card-footer">
-          <span class="card-price">$58</span>
-          <button class="add-btn" title="Add to order">+</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card" data-cat="main">
-      <div class="card-img-wrap">
-        <img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=480&h=340&fit=crop&auto=format" alt="Salmon" loading="lazy" />
-      </div>
-      <div class="card-body">
-        <div class="card-name">Wood-Fired Salmon</div>
-        <div class="card-serving">
-          Atlantic salmon fillet, miso glaze, bok choy, pickled ginger, dashi broth
-          <br>
-          <span class="serve-tag">🍽 Serves 1</span>
-          <span class="serve-tag">⚖️ 220g fillet</span>
-        </div>
-        <div class="card-footer">
-          <span class="card-price">$38</span>
-          <button class="add-btn" title="Add to order">+</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card" data-cat="main">
-      <div class="card-img-wrap">
-        <img src="https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=480&h=340&fit=crop&auto=format" alt="Pasta" loading="lazy" />
-      </div>
-      <div class="card-body">
-        <div class="card-name">Pasta Carbonara</div>
-        <div class="card-serving">
-          Hand-rolled spaghetti, guanciale, egg yolk, aged pecorino, black pepper
-          <br>
-          <span class="serve-tag">🍽 Serves 1</span>
-          <span class="serve-tag">⚖️ 320g</span>
-        </div>
-        <div class="card-footer">
-          <span class="card-price">$28</span>
-          <button class="add-btn" title="Add to order">+</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card" data-cat="main">
-      <div class="card-img-wrap">
-        <span class="card-badge badge-veg">Veg</span>
-        <img src="https://images.unsplash.com/photo-1476124369491-e7addf5db371?w=480&h=340&fit=crop&auto=format" alt="Risotto" loading="lazy" />
-      </div>
-      <div class="card-body">
-        <div class="card-name">Wild Mushroom Risotto</div>
-        <div class="card-serving">
-          Arborio rice, porcini &amp; shiitake, truffle oil, aged parmesan, crispy sage
-          <br>
-          <span class="serve-tag">🍽 Serves 1</span>
-          <span class="serve-tag">⚖️ 350g</span>
-        </div>
-        <div class="card-footer">
-          <span class="card-price">$29</span>
-          <button class="add-btn" title="Add to order">+</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card" data-cat="main">
-      <div class="card-img-wrap">
-        <span class="card-badge badge-spicy">Spicy</span>
-        <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=480&h=340&fit=crop&auto=format" alt="Burger" loading="lazy" />
-      </div>
-      <div class="card-body">
-        <div class="card-name">Smash Burger</div>
-        <div class="card-serving">
-          Double beef patty, smoked cheddar, jalapeño aioli, pickles, brioche bun, fries
-          <br>
-          <span class="serve-tag">🍽 Serves 1</span>
-          <span class="serve-tag">🍔 With fries</span>
-        </div>
-        <div class="card-footer">
-          <span class="card-price">$26</span>
-          <button class="add-btn" title="Add to order">+</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card" data-cat="main">
-      <div class="card-img-wrap">
-        <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=480&h=340&fit=crop&auto=format" alt="Pizza" loading="lazy" />
-      </div>
-      <div class="card-body">
-        <div class="card-name">Margherita Pizza</div>
-        <div class="card-serving">
-          Wood-fired base, San Marzano tomato, fresh mozzarella, basil, olive oil
-          <br>
-          <span class="serve-tag">🍽 Serves 1–2</span>
-          <span class="serve-tag">📏 12 inch</span>
-        </div>
-        <div class="card-footer">
-          <span class="card-price">$24</span>
-          <button class="add-btn" title="Add to order">+</button>
-        </div>
-      </div>
-    </div>
-
-  </div><!-- /grid -->
-
-  <!-- SIDES -->
-  <div class="category-label" data-section="side">🍟 Sides</div>
-  <div class="grid">
-
-    <div class="card" data-cat="side">
-      <div class="card-img-wrap">
-        <img src="https://images.unsplash.com/photo-1573080496219-bb964701c816?w=480&h=340&fit=crop&auto=format" alt="Fries" loading="lazy" />
-      </div>
-      <div class="card-body">
-        <div class="card-name">Twice-Cooked Fries</div>
-        <div class="card-serving">
-          Duck-fat fries, rosemary salt, smoked aioli
-          <br>
-          <span class="serve-tag">🍽 Serves 2</span>
-          <span class="serve-tag">⚖️ 200g</span>
-        </div>
-        <div class="card-footer">
-          <span class="card-price">$9</span>
-          <button class="add-btn" title="Add to order">+</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card" data-cat="side">
-      <div class="card-img-wrap">
-        <span class="card-badge badge-veg">Veg</span>
-        <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=480&h=340&fit=crop&auto=format" alt="Salad" loading="lazy" />
-      </div>
-      <div class="card-body">
-        <div class="card-name">Garden Side Salad</div>
-        <div class="card-serving">
-          Mixed greens, cherry tomatoes, cucumber, house vinaigrette
-          <br>
-          <span class="serve-tag">🍽 Serves 1–2</span>
-          <span class="serve-tag">⚖️ 180g</span>
-        </div>
-        <div class="card-footer">
-          <span class="card-price">$8</span>
-          <button class="add-btn" title="Add to order">+</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card" data-cat="side">
-      <div class="card-img-wrap">
-        <img src="https://images.unsplash.com/photo-1603360946369-dc9bb6258143?w=480&h=340&fit=crop&auto=format" alt="Mac and Cheese" loading="lazy" />
-      </div>
-      <div class="card-body">
-        <div class="card-name">Mac &amp; Cheese Croquettes</div>
-        <div class="card-serving">
-          Crispy panko, four-cheese blend, jalapeño dipping sauce
-          <br>
-          <span class="serve-tag">🍽 Serves 2</span>
-          <span class="serve-tag">🧆 4 pieces</span>
-        </div>
-        <div class="card-footer">
-          <span class="card-price">$12</span>
-          <button class="add-btn" title="Add to order">+</button>
-        </div>
-      </div>
-    </div>
-
-  </div><!-- /grid -->
-
-  <!-- DESSERTS -->
-  <div class="category-label" data-section="dessert">🍮 Desserts</div>
-  <div class="grid">
-
-    <div class="card" data-cat="dessert">
-      <div class="card-img-wrap">
-        <span class="card-badge badge-chef">Chef's Pick</span>
-        <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=480&h=340&fit=crop&auto=format" alt="Chocolate Cake" loading="lazy" />
-      </div>
-      <div class="card-body">
-        <div class="card-name">Chocolate Fondant</div>
-        <div class="card-serving">
-          Warm dark chocolate fondant, salted caramel core, vanilla bean ice cream
-          <br>
-          <span class="serve-tag">🍽 Serves 1</span>
-          <span class="serve-tag">🍫 Valrhona 70%</span>
-        </div>
-        <div class="card-footer">
-          <span class="card-price">$14</span>
-          <button class="add-btn" title="Add to order">+</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card" data-cat="dessert">
-      <div class="card-img-wrap">
-        <img src="https://images.unsplash.com/photo-1470124182917-cc6e71b22ecc?w=480&h=340&fit=crop&auto=format" alt="Crème Brûlée" loading="lazy" />
-      </div>
-      <div class="card-body">
-        <div class="card-name">Crème Brûlée</div>
-        <div class="card-serving">
-          Classic vanilla custard, caramelised sugar crust, fresh seasonal berries
-          <br>
-          <span class="serve-tag">🍽 Serves 1</span>
-          <span class="serve-tag">🥣 150ml ramekin</span>
-        </div>
-        <div class="card-footer">
-          <span class="card-price">$12</span>
-          <button class="add-btn" title="Add to order">+</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card" data-cat="dessert">
-      <div class="card-img-wrap">
-        <img src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=480&h=340&fit=crop&auto=format" alt="Ice Cream" loading="lazy" />
-      </div>
-      <div class="card-body">
-        <div class="card-name">Affogato</div>
-        <div class="card-serving">
-          Double espresso poured over house-made vanilla gelato, almond biscotti
-          <br>
-          <span class="serve-tag">🍽 Serves 1</span>
-          <span class="serve-tag">☕ Double shot</span>
-        </div>
-        <div class="card-footer">
-          <span class="card-price">$10</span>
-          <button class="add-btn" title="Add to order">+</button>
-        </div>
-      </div>
-    </div>
-
-  </div><!-- /grid -->
-
-  <!-- DRINKS -->
-  <div class="category-label" data-section="drink">🍹 Drinks</div>
-  <div class="grid">
-
-    <div class="card" data-cat="drink">
-      <div class="card-img-wrap">
-        <span class="card-badge badge-sig">Signature</span>
-        <img src="https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=480&h=340&fit=crop&auto=format" alt="Cocktail" loading="lazy" />
-      </div>
-      <div class="card-body">
-        <div class="card-name">Ember Sour</div>
-        <div class="card-serving">
-          Bourbon, smoked honey syrup, fresh lemon juice, egg white, aromatic bitters
-          <br>
-          <span class="serve-tag">🍹 Single serve</span>
-          <span class="serve-tag">🥃 200ml</span>
-        </div>
-        <div class="card-footer">
-          <span class="card-price">$18</span>
-          <button class="add-btn" title="Add to order">+</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card" data-cat="drink">
-      <div class="card-img-wrap">
-        <img src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=480&h=340&fit=crop&auto=format" alt="Wine" loading="lazy" />
-      </div>
-      <div class="card-body">
-        <div class="card-name">House Red — Malbec</div>
-        <div class="card-serving">
-          Mendoza, Argentina — dark fruit, velvety tannins, smooth oak finish
-          <br>
-          <span class="serve-tag">🍷 150ml glass</span>
-          <span class="serve-tag">🍾 Bottle $52</span>
-        </div>
-        <div class="card-footer">
-          <span class="card-price">$13</span>
-          <button class="add-btn" title="Add to order">+</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card" data-cat="drink">
-      <div class="card-img-wrap">
-        <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=480&h=340&fit=crop&auto=format" alt="Coffee" loading="lazy" />
-      </div>
-      <div class="card-body">
-        <div class="card-name">Specialty Coffee</div>
-        <div class="card-serving">
-          Single origin espresso — available as espresso, flat white, latte, or cappuccino
-          <br>
-          <span class="serve-tag">☕ Single serve</span>
-          <span class="serve-tag">🥛 Oat milk +$1</span>
-        </div>
-        <div class="card-footer">
-          <span class="card-price">$6</span>
-          <button class="add-btn" title="Add to order">+</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card" data-cat="drink">
-      <div class="card-img-wrap">
-        <span class="card-badge badge-nonalc">Non-Alc</span>
-        <img src="https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=480&h=340&fit=crop&auto=format" alt="Lemonade" loading="lazy" />
-      </div>
-      <div class="card-body">
-        <div class="card-name">House Lemonade</div>
-        <div class="card-serving">
-          Fresh lemon, honey syrup, mint, sparkling water — made to order
-          <br>
-          <span class="serve-tag">🍹 Single serve</span>
-          <span class="serve-tag">🥤 400ml</span>
-        </div>
-        <div class="card-footer">
-          <span class="card-price">$7</span>
-          <button class="add-btn" title="Add to order">+</button>
-        </div>
-      </div>
-    </div>
-
-  </div><!-- /grid -->
-
-</div><!-- /grid-wrapper -->
-
-<footer>
-  <p>📍 42 Firewood Lane, Melbourne VIC 3000</p>
-  <p>📞 <a href="tel:+61399990000">(03) 9999 0000</a> &nbsp;·&nbsp; ✉ <a href="mailto:hello@emberandoak.com.au">hello@emberandoak.com.au</a></p>
-  <p style="margin-top:12px; opacity:.6; font-size:.74rem;">
-    Prices include GST &nbsp;·&nbsp; Please inform staff of any dietary requirements<br>
-    10% surcharge on public holidays
-  </p>
+<footer class="site-footer">
+  <span class="f-name">Kurdistan Restaurant</span>
+  📍 Sulaymaniyah, Kurdistan Region<br>
+  📞 <a href="tel:+9647701234567">+964 770 123 4567</a>
+  &nbsp;·&nbsp;
+  ✉ <a href="mailto:hello@kurdistanrestaurant.com">hello@kurdistanrestaurant.com</a><br>
+  <span style="opacity:.5;font-size:.7rem;margin-top:8px;display:block">
+    Prices in USD · Please inform staff of any allergies
+  </span>
 </footer>
 
 <script>
-  // ── FILTER TABS ──
-  const tabs = document.querySelectorAll('.tab');
-  const cards = document.querySelectorAll('.card');
-  const categoryLabels = document.querySelectorAll('.category-label');
+/* ══════════════════════════════════════
+   MENU DATA
+══════════════════════════════════════ */
+const MENU = [
+  {
+    id:'starters', title:'Starters', subtitle:'Xwarinî Destpêk', emoji:'🥗',
+    items:[
+      { name:'Kubba Shorba',      desc:'Handmade Kurdish lamb dumplings in a rich tomato broth with herbs and dried lemon.',         price:8,  img:'1547592166-23ac45744acd', badge:'chef',  serves:'Serves 1–2', portion:'6 pieces' },
+      { name:'Dolma Plate',       desc:'Stuffed grape leaves, peppers and tomatoes with fragrant rice, walnuts and pomegranate.',    price:10, img:'1572695157366-5e585ab2b69f', badge:null,   serves:'Serves 2',   portion:'12 pieces' },
+      { name:'Kurdish Salad',     desc:'Fresh tomatoes, cucumber, red onion, parsley, mint, sumac and extra virgin olive oil.',      price:7,  img:'1512621776951-a57141f2eefd', badge:'veg',   serves:'Serves 1–2', portion:'Large bowl' },
+      { name:'Tuna Crudo',        desc:'Sashimi-grade yellowfin, yuzu dressing, cucumber ribbons, sesame oil, micro herbs.',        price:14, img:'1553621042-f6e147245754', badge:'new',   serves:'Serves 1',   portion:'120g' },
+    ]
+  },
+  {
+    id:'mains', title:'Mains', subtitle:'Xwarinî Sereke', emoji:'🥩',
+    items:[
+      { name:'Mixed Tikka Platter',  desc:'Charcoal-grilled lamb chops and chicken tikka, saffron rice, grilled tomatoes, flatbread.',  price:22, img:'1504674900247-0877df9cc836', badge:'chef',  serves:'Serves 1–2', portion:'500g' },
+      { name:'Lamb Shank Qorma',     desc:'8-hour slow-braised lamb shank, saffron rice with raisins, caramelised onions, yogurt.',     price:28, img:'1563379926898-05f4575a45d8', badge:null,   serves:'Serves 1',   portion:'400g shank' },
+      { name:'Grilled Hammour',      desc:'Whole fillet grilled over charcoal, herb chermoula, Kurdish spiced rice, fresh lemon.',      price:26, img:'1467003909585-2f8a72700288', badge:'new',   serves:'Serves 1',   portion:'300g fillet' },
+      { name:'Kurdish Biryani',      desc:'Fragrant basmati with slow-cooked lamb, toasted almonds, raisins, crispy onions, yogurt.',   price:24, img:'1476124369491-e7addf5db371', badge:'chef',  serves:'Serves 1–2', portion:'Large pot' },
+      { name:'Spiced Lamb Burger',   desc:'Double-pressed lamb patty, sumac aioli, pickled chili, caramelised onion, brioche bun.',     price:18, img:'1568901346375-23c9450c58cd', badge:'spicy', serves:'Serves 1',   portion:'With fries' },
+      { name:'Saj Flatbread Pizza',  desc:'Wood-fired thin saj, labneh, roasted vegetables, nigella seeds, za\'atar, pomegranate.',     price:16, img:'1565299624946-b28f40a0ae38', badge:'veg',   serves:'Serves 1–2', portion:'14 inch' },
+    ]
+  },
+  {
+    id:'sides', title:'Sides', subtitle:'Xwarinî Alîkar', emoji:'🍟',
+    items:[
+      { name:'Spiced Crispy Fries',  desc:'Double-fried, tossed in sumac salt and dried herbs, served with garlic yogurt dip.',         price:7,  img:'1573080496219-bb964701c816', badge:'veg',   serves:'Serves 2',   portion:'200g' },
+      { name:'Saffron Rice',         desc:'Fragrant basmati cooked in saffron water with raisins, toasted almonds, ghee.',              price:6,  img:'1476124369491-e7addf5db371', badge:'veg',   serves:'Serves 1–2', portion:'300g' },
+      { name:'Stuffed Bread Side',   desc:'Warm flatbread stuffed with herbed cheese, brushed with butter, served fresh from the saj.',  price:6,  img:'1572695157366-5e585ab2b69f', badge:null,   serves:'Serves 2',   portion:'4 pieces' },
+    ]
+  },
+  {
+    id:'desserts', title:'Desserts', subtitle:'Şîranî', emoji:'🍮',
+    items:[
+      { name:'Baklava Plate',     desc:'Layers of crisp filo pastry, crushed pistachios and walnuts, rose-water honey, clotted cream.',  price:10, img:'1578985545062-69928b1d9587', badge:'chef',  serves:'Serves 2',   portion:'6 pieces' },
+      { name:'Firni',             desc:'Traditional Kurdish rice pudding, cardamom, rose water, pistachios, edible rose petals.',        price:8,  img:'1563805042-7684c019e1cb',   badge:'veg',   serves:'Serves 1',   portion:'200ml bowl' },
+      { name:'Crème Brûlée',      desc:'Vanilla custard, caramelised sugar crust, fresh seasonal berries, a touch of rose water.',      price:9,  img:'1470124182917-cc6e71b22ecc', badge:null,   serves:'Serves 1',   portion:'150ml ramekin' },
+    ]
+  },
+  {
+    id:'drinks', title:'Drinks', subtitle:'Vexwarin', emoji:'🍹',
+    items:[
+      { name:'Kurdish Çay',       desc:'Traditional black tea brewed with cardamom pods, served in a tulip glass with sugar cubes.',    price:3,  img:'1509042239860-f550ce710b93', badge:null,   serves:'Single',     portion:'200ml' },
+      { name:'Fresh Pomegranate', desc:'Cold-pressed pomegranate juice, squeezed to order — pure, no added sugar.',                     price:7,  img:'1551538827-9c037cb4f32a',   badge:'new',   serves:'Single',     portion:'350ml' },
+      { name:'Doogh',             desc:'Chilled Persian-Kurdish yogurt drink, dried mint, a pinch of salt — refreshing and probiotic.',  price:5,  img:'1556679343-c7306c1976bc',   badge:'veg',   serves:'Single',     portion:'400ml' },
+      { name:'House Red — Malbec',desc:'Mendoza, Argentina — dark fruit, velvet tannins, smooth oak finish, served in a wine glass.',   price:13, img:'1514362545857-3bc16c4c7d1b', badge:'sig',   serves:'Single',     portion:'150ml glass' },
+    ]
+  }
+];
 
-  tabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      tabs.forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
+const IMG = id => `https://images.unsplash.com/photo-${id}?w=480&h=640&fit=crop&auto=format`;
+const BADGE_CLASS = { chef:'b-chef', veg:'b-veg', spicy:'b-spicy', new:'b-new', sig:'b-sig' };
+const BADGE_LABEL = { chef:'⭐ Chef\'s Pick', veg:'🌿 Veg', spicy:'🌶 Spicy', new:'✨ New', sig:'🍷 Signature' };
 
-      const filter = tab.dataset.filter;
+/* ══════════════════════════════════════
+   RENDER
+══════════════════════════════════════ */
+let cart = 0;
+let activeModal = null;
 
-      cards.forEach(card => {
-        card.classList.toggle('hidden', filter !== 'all' && card.dataset.cat !== filter);
-      });
+function render() {
+  const body = document.getElementById('menuBody');
+  body.innerHTML = MENU.map(cat => `
+    <section class="cat-section" id="cat-${cat.id}">
+      <div class="cat-header">
+        <div class="cat-title">
+          <small>${cat.emoji} ${cat.subtitle}</small>
+          ${cat.title}
+        </div>
+        <span class="cat-count">${cat.items.length} dishes</span>
+      </div>
+      <div class="h-row">
+        ${cat.items.map((item, i) => `
+          <div class="mcard" style="animation-delay:${i * .07}s" onclick="openModal('${cat.id}',${i})">
+            <img src="${IMG(item.img)}" alt="${item.name}" loading="lazy" />
+            <div class="mcard-overlay"></div>
+            ${item.badge ? `<span class="mcard-badge ${BADGE_CLASS[item.badge]}">${BADGE_LABEL[item.badge]}</span>` : ''}
+            <div class="mcard-info">
+              <div class="mcard-name">${item.name}</div>
+              <div class="mcard-foot">
+                <span class="mcard-price">$${item.price}</span>
+                <button class="mcard-add" id="add-${cat.id}-${i}" onclick="event.stopPropagation();quickAdd('${cat.id}',${i})">+</button>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </section>
+  `).join('');
+}
 
-      categoryLabels.forEach(label => {
-        label.style.display = (filter === 'all' || label.dataset.section === filter) ? '' : 'none';
-        // hide the sibling grid too
-        const grid = label.nextElementSibling;
-        if (grid) grid.style.display = (filter === 'all' || label.dataset.section === filter) ? '' : 'none';
-      });
+/* ══════════════════════════════════════
+   MODAL
+══════════════════════════════════════ */
+function openModal(catId, idx) {
+  const cat  = MENU.find(c => c.id === catId);
+  const item = cat.items[idx];
+  activeModal = { catId, idx };
+
+  document.getElementById('sImg').src    = IMG(item.img);
+  document.getElementById('sImg').alt    = item.name;
+  document.getElementById('sName').textContent = item.name;
+  document.getElementById('sDesc').textContent = item.desc;
+  document.getElementById('sPrice').textContent = `$${item.price}`;
+
+  document.getElementById('sBadges').innerHTML = item.badge
+    ? `<span class="sheet-badge ${BADGE_CLASS[item.badge]}">${BADGE_LABEL[item.badge]}</span>` : '';
+
+  document.getElementById('sTags').innerHTML = `
+    <span class="sheet-tag">🍽 ${item.serves}</span>
+    <span class="sheet-tag">⚖️ ${item.portion}</span>
+  `;
+
+  const btn = document.getElementById('sAddBtn');
+  btn.textContent = '+ Add to order';
+  btn.classList.remove('added');
+
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow = '';
+  activeModal = null;
+}
+
+function closeSheet(e) {
+  if (e.target === document.getElementById('overlay')) closeModal();
+}
+
+function addFromSheet() {
+  if (!activeModal) return;
+  const { catId, idx } = activeModal;
+  const btn = document.getElementById('sAddBtn');
+  btn.textContent = '✓ Added!';
+  btn.classList.add('added');
+  addItem(catId, idx);
+  setTimeout(closeModal, 900);
+}
+
+/* ══════════════════════════════════════
+   CART & QUICK-ADD
+══════════════════════════════════════ */
+function quickAdd(catId, idx) {
+  const cat  = MENU.find(c => c.id === catId);
+  const item = cat.items[idx];
+  const btn  = document.getElementById(`add-${catId}-${idx}`);
+  btn.classList.add('added');
+  btn.textContent = '✓';
+  setTimeout(() => { btn.textContent = '+'; btn.classList.remove('added'); }, 1200);
+  addItem(catId, idx);
+  showToast(`${item.name} added!`);
+}
+
+function addItem(catId, idx) {
+  cart++;
+  const badge = document.getElementById('cartBadge');
+  document.getElementById('cartCount').textContent = cart;
+  badge.classList.toggle('has-items', cart > 0);
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+/* ══════════════════════════════════════
+   NAV — highlight active category
+══════════════════════════════════════ */
+function initNav() {
+  const pills = document.querySelectorAll('.nav-pill');
+  pills.forEach(p => p.addEventListener('click', () => {
+    const id = p.dataset.cat;
+    const el = document.getElementById(`cat-${id}`);
+    if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+  }));
+
+  const sections = MENU.map(c => document.getElementById(`cat-${c.id}`));
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const id = e.target.id.replace('cat-','');
+        pills.forEach(p => p.classList.toggle('active', p.dataset.cat === id));
+      }
     });
-  });
-</script>
+  }, { rootMargin:'-42% 0px -52% 0px' });
 
+  sections.forEach(s => s && obs.observe(s));
+}
+
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+render();
+initNav();
+</script>
 </body>
 </html>
